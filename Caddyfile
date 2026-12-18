@@ -1,0 +1,9 @@
+{$DOMAIN} {
+    @private path /internal /internal/* /metrics /metrics/*
+    respond @private 404
+    header Strict-Transport-Security "max-age=31536000"
+    request_body {
+        max_size 64KB
+    }
+    reverse_proxy api:8000
+}

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TradeMaster · Терминал</title>
+<link rel="stylesheet" href="/terminal.css">
+<script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+<script type="module" src="/terminal.js"></script>
+<link rel="stylesheet" href="/crimson.css"></head>
+<body class="terminal">
+<header class="bar"><a id="back" href="/"><svg class="icon" aria-hidden="true"><use href="/icons/fa.svg#back"></use></svg>Кабинет</a><strong><svg class="icon" aria-hidden="true"><use href="/icons/fa.svg#terminal"></use></svg>Терминал · Paper</strong><span id="source" class="muted"></span></header>
+<p id="message" role="status" aria-live="polite">Загрузка…</p>
+<main id="app" hidden>
+  <section class="ticker">
+    <label class="sym">Инструмент<input id="symbol" list="symbols" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24"></label>
+    <datalist id="symbols"></datalist>
+    <div class="price"><output id="last">—</output><span id="change"></span><small id="funding" class="muted"></small></div>
+  </section>
+
+  <section class="account" aria-label="Счёт">
+    <div><span>Эквити</span><output id="equity">—</output></div>
+    <div><span>Доступно</span><output id="available">—</output></div>
+    <div><span>Нереализ. PnL</span><output id="upnl">—</output></div>
+    <div><span>Риск открытых</span><output id="openrisk">—</output></div>
+  </section>
+
+  <section class="chart">
+    <div class="tfs" role="group" aria-label="Таймфрейм">
+      <button data-tf="1m">1м</button><button data-tf="5m">5м</button><button data-tf="15m" class="on">15м</button>
+      <button data-tf="1h">1ч</button><button data-tf="4h">4ч</button>
+    </div>
+    <canvas id="chart" role="img" aria-label="Свечной график"></canvas>
+  </section>
+
+  <div class="trade">
+    <section class="ticket">
+      <h2>Заявка</h2>
+      <div class="seg" role="group" aria-label="Тип заявки">
+        <button type="button" data-kind="market" class="on">Рынок</button><button type="button" data-kind="limit">Лимит</button>
+      </div>
+      <div class="seg sides" role="group" aria-label="Направление">
+        <button type="button" data-side="Buy" class="on buy">Buy / Long</button><button type="button" data-side="Sell" class="sell">Sell / Short</button>
+      </div>
+      <form id="ticket" novalidate>
+        <label id="pricebox" hidden>Цена лимитной заявки<input id="price" inputmode="decimal" autocomplete="off"></label>
+        <div class="two">
+          <label>Стоп-лосс *<input id="sl" inputmode="decimal" autocomplete="off"></label>
+          <label>Тейк-профит<input id="tp" inputmode="decimal" autocomplete="off"></label>
+        </div>
+        <div class="two">
+          <label>Риск, % эквити<input id="risk" inputmode="decimal" value="1" autocomplete="off"></label>
+          <label>Плечо<select id="lev"></select></label>
+        </div>
+        <label>Объём<input id="qty" inputmode="decimal" autocomplete="off"></label>
+        <dl class="calc">
+          <div><dt>Риск</dt><dd id="p-risk">—</dd></div><div><dt>R/R</dt><dd id="p-rr">—</dd></div>
+          <div><dt>Маржа</dt><dd id="p-margin">—</dd></div><div><dt>Комиссия ≈</dt><dd id="p-fee">—</dd></div>
+          <div><dt>Ликвидация ≈</dt><dd id="p-liq">—</dd></div>
+        </dl>
+        <ul id="notes" class="notes"></ul>
+        <button id="submit" class="submit">Открыть позицию</button>
+      </form>
+    </section>
+    <section class="book" aria-label="Стакан">
+      <h2>Стакан</h2>
+      <ol id="asks" class="side asks"></ol>
+      <div class="mid" id="mid">—</div>
+      <ol id="bids" class="side bids"></ol>
+    </section>
+  </div>
+
+  <section class="radar"><h2>Радар сигналов</h2>
+    <p id="radar-stats" class="muted"></p>
+    <div id="signals"></div><p id="nosig" class="muted">Сейчас сигналов нет. Радар проверяет самые ликвидные пары раз в минуту; сигнал появляется, когда тренды 15м и 1ч совпали и стоп укладывается в 0.5–3 ATR.</p>
+    <p class="muted small">Сигнал — гипотеза по правилам скринера, а не гарантия. Заявка по сигналу всё равно проходит полную проверку риска.</p>
+  </section>
+  <section><h2>Открытые позиции</h2><div id="positions"></div><p id="nopos" class="muted">Позиций нет</p></section>
+  <section><h2>Лимитные заявки</h2><ul id="limits" class="plain"></ul><p id="nolim" class="muted">Активных заявок нет</p></section>
+  <section class="stats"><h2>Статистика</h2>
+    <dl id="stats"></dl>
+    <h3>История</h3><ul id="history" class="plain"></ul><p id="nohist" class="muted">Закрытых сделок пока нет</p>
+    <button id="reset" class="ghost">Сбросить учебный счёт</button>
+  </section>
+</main>
+
+<template id="sigcard"><article class="sig">
+  <header><button class="link" data-f="sym"></button><span class="tag" data-f="dir"></span><span class="score" data-f="score"></span><small class="muted" data-f="ttl"></small></header>
+  <dl class="grid">
+    <div><dt>Вход</dt><dd data-f="entry"></dd></div><div><dt>Стоп</dt><dd data-f="sl"></dd></div>
+    <div><dt>Тейк</dt><dd data-f="tp"></dd></div><div><dt>R/R</dt><dd data-f="rr"></dd></div>
+  </dl>
+  <details><summary>Почему этот сценарий</summary><ul class="plain why" data-f="why"></ul><p class="muted small" data-f="inv"></p></details>
+  <button data-a="use">Подставить в заявку</button>
+</article></template>
+<template id="poscard"><article class="pos">
+  <header><button class="link" data-f="sym"></button><span class="tag" data-f="side"></span><span class="muted" data-f="lev"></span><output data-f="pnl"></output></header>
+  <dl class="grid">
+    <div><dt>Объём</dt><dd data-f="qty"></dd></div><div><dt>Вход</dt><dd data-f="entry"></dd></div>
+    <div><dt>Цена</dt><dd data-f="last"></dd></div><div><dt>Стоп</dt><dd data-f="sl"></dd></div>
+    <div><dt>Тейк</dt><dd data-f="tp"></dd></div><div><dt>Ликвидация</dt><dd data-f="liq"></dd></div>
+  </dl>
+  <details><summary>Управление</summary>
+    <div class="row"><input data-f="qtyin" inputmode="decimal" placeholder="Объём" autocomplete="off"><button data-a="partial">Закрыть часть</button><button data-a="add">Добавить</button></div>
+    <div class="row"><input data-f="slin" inputmode="decimal" placeholder="Новый стоп" autocomplete="off"><input data-f="tpin" inputmode="decimal" placeholder="Тейк" autocomplete="off"><button data-a="protect">Сохранить</button></div>
+    <button class="danger" data-a="close">Закрыть позицию целиком</button>
+  </details>
+</article></template>
+</body>
+</html>

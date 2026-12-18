@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TradeMaster · Академия</title><link rel="stylesheet" href="/style.css">
+<script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+<script src="/common.js" defer></script><script src="/academy.js" defer></script>
+<link rel="stylesheet" href="/crimson.css"><link rel="stylesheet" href="/academy.css"></head>
+<body class="cabinet"><header><strong>TradeMaster · Академия</strong><a href="/" id="home">← Кабинет</a></header>
+<main><h1>Академия</h1><p id="message" role="status" aria-live="polite">Проверяем вход через Telegram…</p>
+<div id="content" hidden>
+<nav class="tabs"><button data-tab="map">Карта обучения</button><button data-tab="sim">Симулятор</button><button data-tab="mentor">ИИ-ментор</button></nav>
+
+<section id="view-map"><h2>Ваш путь</h2><p id="summary"></p><div class="bar"><i id="progress"></i></div><div id="modules"></div>
+<p class="note">Материалы написаны простым языком на основе общеизвестных принципов торговли и справки Bybit. Интерфейс бирж меняется, поэтому сверяйте шаги со справкой bybit.com/help-center. Это обучение, а не инвестиционный совет.</p></section>
+
+<section id="view-lesson" class="lesson" hidden><div class="row"><button id="back">← К карте</button><button id="ask-mentor">Спросить ментора по уроку</button></div>
+<h2 id="lesson-title"></h2><p class="note" id="lesson-module"></p><div id="lesson-body"></div>
+<div class="row"><button id="start-quiz">Пройти вопросы</button><button id="mark-read" hidden>Отметить прочитанным</button></div>
+<form id="quiz" class="quiz" hidden></form><div id="quiz-result"></div>
+<div class="row"><button id="prev">← Предыдущий</button><button id="next">Следующий →</button></div></section>
+
+<section id="view-sim" hidden><h2>Симулятор графиков</h2>
+<p>Это учебные графики с искусственными свечами. Изучите график слева направо, выберите сторону, поставьте стоп-лосс и тейк-профит и откройте сделку. Затем вы увидите, что произошло дальше. Вход выполняется по цене следующей свечи.</p>
+<div id="scenarios" class="row"></div>
+<div id="sim-play" hidden><canvas id="chart" width="900" height="340" role="img" aria-label="График свечей"></canvas>
+<form id="simform" class="simform"><label>Сторона<select name="side"><option value="Buy">Buy · ставка на рост</option><option value="Sell">Sell · ставка на падение</option></select></label>
+<label>Стоп-лосс<input name="sl" type="number" step="0.01" required></label><label>Тейк-профит<input name="tp" type="number" step="0.01" required></label>
+<button type="submit">Открыть сделку</button></form><p id="plan" class="note"></p><div id="sim-result"></div></div></section>
+
+<section id="view-mentor" hidden><h2>ИИ-ментор</h2>
+<div id="mentor-setup" hidden><p>Ментор отвечает на вопросы простым языком. Он работает через ваш собственный токен ИИ-провайдера: запросы оплачиваются в вашем аккаунте у провайдера. Мы храним токен в зашифрованном виде и используем только для ваших вопросов.</p>
+<ol><li>Anthropic: console.anthropic.com → API Keys → Create Key. OpenAI: platform.openai.com → API keys → Create new secret key.</li><li>Скопируйте токен (его показывают один раз) и вставьте ниже.</li><li>Убедитесь, что у аккаунта есть средства.</li></ol>
+<form id="keyform" class="simform"><label>Провайдер<select name="provider"><option value="anthropic">Anthropic (Claude)</option><option value="openai">OpenAI</option></select></label>
+<label>Токен<input name="token" type="password" autocomplete="off" required></label><button type="submit">Подключить</button></form></div>
+<div id="mentor-chat" hidden><p class="note" id="mentor-state"></p><div id="chat" class="chat"></div>
+<form id="askform" class="simform"><label style="grid-column:1/-1">Ваш вопрос<textarea name="message" rows="3" maxlength="2000" required></textarea></label><button type="submit">Отправить</button></form>
+<div class="row"><button id="clear-chat">Очистить историю</button><button id="remove-token">Удалить токен</button></div>
+<p class="note">Никогда не отправляйте ментору пароли, коды 2FA и секреты API. Ответы ИИ могут содержать ошибки. Это не инвестиционный совет.</p></div></section>
+</div></main></body></html>

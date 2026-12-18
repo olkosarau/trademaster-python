@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TradeMaster · Кабинет</title><link rel="stylesheet" href="/style.css">
+<script src="https://telegram.org/js/telegram-web-app.js" defer></script><script src="/cabinet.js" defer></script><script src="/research.js" defer></script>
+<link rel="stylesheet" href="/crimson.css"></head><body class="cabinet"><header><strong><svg class="icon" aria-hidden="true"><use href="/icons/fa.svg#brand"></use></svg>TradeMaster</strong><button id="logout" hidden><svg class="icon" aria-hidden="true"><use href="/icons/fa.svg#logout"></use></svg>Выйти</button></header>
+<main><h1>Личный кабинет</h1><p id="message" role="status" aria-live="polite">Проверяем вход через Telegram…</p>
+<div id="content" hidden><section class="balance"><h2><svg class="icon" aria-hidden="true"><use href="/icons/fa.svg#wallet"></use></svg><span id="account-title">Учебный счёт</span></h2><output id="balance"></output><small id="account"></small><p><a id="terminal" href="/terminal.html"><svg class="icon" aria-hidden="true"><use href="/icons/fa.svg#terminal"></use></svg>Открыть Paper-терминал</a></p><p id="learn-links"><a href="/academy.html">Академия и ИИ-ментор</a> <a id="admin-link" href="/admin.html" hidden>· Админка</a></p></section>
+<div class="workspace"><section id="robot"><h2><svg class="icon" aria-hidden="true"><use href="/icons/fa.svg#robot"></use></svg>Торговый робот</h2>
+<label class="mode-label" for="robot-mode">Торговая среда</label><select id="robot-mode"><option value="paper">Paper · симулятор</option><option value="bybit_demo">Demo · учебный счёт Bybit</option><option value="live">Live · реальные средства</option></select><p class="notice" id="mode-notice" hidden></p>
+<p id="robot-state" role="status">Загрузка…</p>
+<form id="robot-form"><fieldset id="robot-settings"><legend>Настройки входа</legend>
+<label>Управление<select name="control"><option value="auto_confirm">С подтверждением</option><option value="auto">Автоматически</option></select></label>
+<details><summary>Лимиты риска</summary><div id="robot-fields"></div></details></fieldset>
+<button id="robot-start" disabled><svg class="icon" aria-hidden="true"><use href="/icons/fa.svg#play"></use></svg>Запустить</button></form>
+<div class="actions"><button id="robot-stop"><svg class="icon" aria-hidden="true"><use href="/icons/fa.svg#stop"></use></svg>Остановить</button><button id="robot-kill"><svg class="icon" aria-hidden="true"><use href="/icons/fa.svg#shield"></use></svg>Аварийная остановка</button>
+<button id="robot-emergency" hidden>Закрыть все позиции</button>
+<button id="robot-reset"><svg class="icon" aria-hidden="true"><use href="/icons/fa.svg#reset"></use></svg>Сбросить блокировку</button></div>
+<p>Остановка отменяет предложения и запрещает новые входы. В Paper защиту проверяет воркер. В Demo и Live стоп и тейк-профит размещаются на Bybit.</p>
+<h3>Решения</h3><div id="robot-log"></div><div id="exchange-journal" hidden><h3>Биржевой журнал</h3><div id="exchange-list"></div></div></section><aside>
+<h2><svg class="icon" aria-hidden="true"><use href="/icons/fa.svg#key"></use></svg>Ключи Bybit</h2><p>Подключите HMAC-ключ с доступом к торговле деривативами. Отключите вывод и переводы. Привязка Live-ключа сама по себе не включает торговлю.</p>
+<div id="keys"></div>
+<section><h2><svg class="icon" aria-hidden="true"><use href="/icons/fa.svg#telegram"></use></svg>Личный Telegram-бот</h2><p id="botstate"></p>
+<form id="botform"><label>Токен от BotFather<input name="token" type="password" autocomplete="new-password" required maxlength="160"></label><button>Проверить и сохранить</button></form>
+<div id="botactions" hidden><p>Откройте чат с ботом и нажмите Start. Затем можно отправить тест или добавить кнопку кабинета в меню вашего чата.</p><a id="botlink" target="_blank" rel="noreferrer">Открыть бота</a><div class="actions"><button id="testbot">Тестовое сообщение</button><button id="botmenu">Добавить меню кабинета</button><button id="delbot">Отключить</button></div></div></section>
+<section><h2><svg class="icon" aria-hidden="true"><use href="/icons/fa.svg#history"></use></svg>Сделки Paper</h2><ul id="trades"></ul></section></aside></div>
+<section id="research"><h2>Исследование стратегии</h2><p>Бэктест по закрытым свечам 15 минут и 1 час. Суммы в USDT, ставки в базисных пунктах (1 б.п. = 0,01%).</p>
+<form id="replay-form"><label>Лимиты для бэктеста<select name="template_mode"><option value="paper">Paper</option><option value="bybit_demo">Demo</option><option value="live">Live</option></select></label><div id="replay-inputs"></div><button>Запустить бэктест</button></form>
+<p id="replay-status" role="status"></p><div id="replay-report"></div>
+<h3>Робот · Paper / Demo / Live</h3><label>Период сравнения<select id="comparison-days"><option value="7">7 суток</option><option value="30" selected>30 суток</option><option value="90">90 суток</option></select></label><button id="compare-load">Обновить сравнение</button><div id="comparison"></div>
+<details><summary>История входов и закрытий</summary><select id="journal-mode" aria-label="Среда журнала"><option value="paper">Paper</option><option value="bybit_demo">Demo</option><option value="live">Live</option></select><button id="journal-load">Показать историю</button><div id="trade-audit"></div></details><h3>Прогноз наблюдателя</h3><div id="observer"></div></section></div></main>
+<dialog id="mode-dialog" aria-labelledby="mode-title"><form method="dialog">
+<h2 id="mode-title"><svg class="icon" aria-hidden="true"><use href="/icons/fa.svg#warning"></use></svg>Подтверждение запуска</h2><p id="mode-description"></p>
+<label id="backtest-label" hidden><span><input id="backtest-check" type="checkbox"> Я проверил результаты бэктеста стратегии и лимиты для реального счёта.</span></label><div class="actions"><button value="cancel" autofocus>Отмена</button><button id="mode-confirm" value="confirm">Подтвердить</button></div></form></dialog>
+<template id="keycard"><section><h3></h3><p class="state"></p>
+<form><label>API key<input type="password" name="api_key" autocomplete="new-password" required minlength="8" maxlength="256"></label>
+<label>API secret<input type="password" name="api_secret" autocomplete="new-password" required minlength="8" maxlength="256"></label>
+<button>Проверить и сохранить</button></form>
+<div class="actions"><button data-action="verify">Проверить подключение</button><button data-action="remove">Отвязать</button></div></section></template>
+</body></html>

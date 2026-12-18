@@ -1,0 +1,91 @@
+name: trademaster
+x-runtime: &runtime
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+  restart: unless-stopped
+x-build: &build
+  image: trademaster-api:local
+  build: .
+services:
+  db:
+    <<: *runtime
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: trademaster
+      POSTGRES_DB: trademaster
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run deploy.sh}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trademaster -d trademaster"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  migrate:
+    <<: *build
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run deploy.sh}
+    command: ["sh", "-ec", "alembic upgrade head && python -m app.storage"]
+    depends_on:
+      db: {condition: service_healthy}
+  api:
+    <<: [*build, *runtime]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run deploy.sh}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      KEY_ENCRYPTION_SECRET: ${KEY_ENCRYPTION_SECRET:?run deploy.sh}
+      DOMAIN: ${DOMAIN:-}
+      LIVE_OWNER_TELEGRAM_ID: ${LIVE_OWNER_TELEGRAM_ID:-}
+      RATE_LIMIT: "1"
+      ADMIN_TELEGRAM_IDS: ${ADMIN_TELEGRAM_IDS:-}
+      MENTOR_DAILY_LIMIT: ${MENTOR_DAILY_LIMIT:-40}
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://localhost:8000/health',timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+  worker:
+    <<: [*build, *runtime]
+    command: ["python", "-m", "app.worker"]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run deploy.sh}
+      LIVE_OWNER_TELEGRAM_ID: ${LIVE_OWNER_TELEGRAM_ID:-}
+      KEY_ENCRYPTION_SECRET: ${KEY_ENCRYPTION_SECRET:?run deploy.sh}
+      WORKER_INTERVAL: ${WORKER_INTERVAL:-10}
+      RADAR_INTERVAL: ${RADAR_INTERVAL:-60}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,time,sys; sys.exit(0 if time.time()-os.path.getmtime('/tmp/worker.alive')<90 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 40s
+  notifications:
+    <<: [*build, *runtime]
+    command: ["python", "-m", "app.telegram_ops"]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run deploy.sh}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+  proxy:
+    <<: *runtime
+    image: caddy:2-alpine
+    profiles: [https]
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api: {condition: service_healthy}
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

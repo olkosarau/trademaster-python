@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TradeMaster · Админка</title><link rel="stylesheet" href="/style.css">
+<script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+<script src="/common.js" defer></script><script src="/admin.js" defer></script>
+<link rel="stylesheet" href="/crimson.css"><link rel="stylesheet" href="/academy.css"></head>
+<body class="cabinet"><header><strong>TradeMaster · Админка</strong><a href="/">← Кабинет</a></header>
+<main><h1>Админ-панель</h1><p id="message" role="status" aria-live="polite">Проверяем доступ…</p>
+<div id="content" hidden>
+<nav class="tabs"><button data-tab="overview">Обзор</button><button data-tab="users">Пользователи</button><button data-tab="deposits">Депозиты</button><button data-tab="lessons">Уроки</button><button data-tab="broadcasts">Рассылки</button><button data-tab="export">Выгрузка</button><button data-tab="audit">Журнал</button></nav>
+<section id="tab-overview"></section>
+<section id="tab-users" hidden><form id="usearch" class="row"><input name="q" placeholder="username или Telegram ID" maxlength="64"><button type="submit">Найти</button></form><div id="users" class="scroll"></div><div id="user-metrics"></div></section>
+<section id="tab-deposits" hidden><p class="note">Здесь вы ведёте учёт реальных пополнений и выводов (Live). Деньги остаются у пользователя на бирже, система только считает ROI и просадку относительно внесённого капитала.</p>
+<form id="depform" class="simform"><label>ID пользователя<input name="user_id" type="number" min="1" required></label><label>Тип<select name="kind"><option value="deposit">Пополнение</option><option value="withdrawal">Вывод</option></select></label><label>Сумма<input name="amount" type="text" inputmode="decimal" pattern="[0-9]+(\.[0-9]{1,8})?" required></label><label>Валюта<select name="currency"><option>USDT</option><option>USDC</option><option>USD</option></select></label><label>Комментарий<input name="note" maxlength="200"></label><button type="submit">Записать</button></form>
+<div id="deposits" class="scroll"></div></section>
+<section id="tab-lessons" hidden><div class="row"><select id="lesson-pick"></select><button id="lesson-new">Новый урок</button></div>
+<form id="lessonform" class="simform" hidden><label>Код модуля<input name="module_code" pattern="[a-z0-9_-]{2,20}" required></label><label>Название модуля<input name="module_title" maxlength="80" required></label><label>№ модуля<input name="module_order" type="number" min="1" max="99" required></label><label>№ урока<input name="order_index" type="number" min="1" max="99" required></label><label>Заголовок<input name="title" maxlength="120" required></label><label>XP<input name="xp_reward" type="number" min="0" max="200" value="20"></label><label><span>Опубликован</span><input name="is_published" type="checkbox"></label>
+<label style="grid-column:1/-1">Текст (## заголовок, - список, 1. шаги, &gt; выноска, **жирный**)<textarea name="content_md" class="wide" maxlength="20000" required></textarea></label><button type="submit">Сохранить урок</button></form>
+<div id="qeditor" hidden><h3>Вопросы квиза</h3><p class="note">JSON: список объектов {"question","options":[...],"correct_idx":0,"explanation"}. Сохранение заменяет все вопросы урока.</p><textarea id="qjson" class="wide"></textarea><div class="row"><button id="qsave">Сохранить вопросы</button></div></div></section>
+<section id="tab-broadcasts" hidden><form id="bform" class="simform"><label style="grid-column:1/-1">Текст сообщения (обычный текст, до 3500 символов)<textarea name="text" rows="5" maxlength="3500" required></textarea></label><label>Кому<select name="segment"><option value="all">Всем</option><option value="active_7d">Активным за 7 дней</option><option value="learners">Начавшим обучение</option></select></label><button type="submit">Создать черновик</button></form><div id="broadcasts" class="scroll"></div></section>
+<section id="tab-export" hidden><p>Выгрузка открывается в Excel (XLSX) или любой программе для таблиц (CSV).</p><div id="exports" class="row"></div></section>
+<section id="tab-audit" hidden><div id="audit" class="scroll"></div></section>
+</div></main></body></html>
